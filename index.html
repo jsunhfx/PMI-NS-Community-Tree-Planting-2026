@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>You're Invited — Community Tree Planting</title>
+<style>
+  :root{
+    --bark:#5b4636;--bark-dark:#3e2f23;--leaf:#2f6f4f;--leaf-dark:#1f5039;
+    --spruce:#274f3d;--cream:#f4efe3;--cream-2:#ece3d0;--gold:#c9a24b;
+    --road-line:#ecd9a0;--ink:#2b241c;
+    --sky-top:#bfe3cf;--sky-mid:#d7ecdd;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Georgia','Iowan Old Style',serif;color:var(--ink);
+    background:var(--cream);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{font-family:'Georgia',serif;letter-spacing:.5px}
+
+  #hint{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:80;
+    color:var(--bark-dark);text-align:center;font-size:12px;letter-spacing:2px;
+    text-transform:uppercase;font-family:'Helvetica Neue',Arial,sans-serif;transition:opacity .5s;pointer-events:none}
+  #hint .arrow{display:block;margin:7px auto 0;width:16px;height:16px;
+    border-right:2px solid var(--bark-dark);border-bottom:2px solid var(--bark-dark);
+    transform:rotate(45deg);animation:bobArrow 1.6s ease-in-out infinite}
+  @keyframes bobArrow{0%,100%{transform:translateY(0) rotate(45deg)}50%{transform:translateY(6px) rotate(45deg)}}
+
+  /* ============ INTRO ENVELOPE ============ */
+  .intro{height:240vh;position:relative}
+  .intro-stage{position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(ellipse at 50% 30%,#dcf0e3 0%,#cfe6d6 55%,#bcdcc4 100%);overflow:hidden}
+  .sun{position:absolute;top:12%;left:50%;transform:translateX(-50%);width:120px;height:120px;border-radius:50%;
+    background:radial-gradient(circle,#fff5d6 0%,#ffe9a8 60%,rgba(255,233,168,0) 70%);filter:blur(2px);opacity:.9}
+  .envelope-wrap{position:relative;width:min(80vw,420px);height:min(54vw,280px);perspective:1200px;will-change:transform}
+  .envelope{position:absolute;inset:0;transform-style:preserve-3d}
+  .env-back{position:absolute;inset:0;border-radius:10px;background:linear-gradient(150deg,#e8dcc0,#d8c7a3);box-shadow:0 30px 60px rgba(70,50,20,.28)}
+  .env-pocket{position:absolute;inset:0;border-radius:10px;overflow:hidden;z-index:6}
+  .env-pocket::before{content:"";position:absolute;left:0;bottom:0;width:100%;height:100%;
+    background:linear-gradient(45deg,#d3c19c 0 49.6%,transparent 50%) bottom left/50.5% 100% no-repeat,
+      linear-gradient(-45deg,#d3c19c 0 49.6%,transparent 50%) bottom right/50.5% 100% no-repeat,
+      linear-gradient(#cdb98f,#c2ac7c) bottom/100% 62% no-repeat}
+  .env-pocket::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 2px rgba(120,95,55,.25);border-radius:10px}
+  .letter{position:absolute;left:6%;width:88%;top:0;height:100%;background:linear-gradient(180deg,#fffdf6,#f6efdd);
+    border-radius:8px;box-shadow:0 -6px 24px rgba(80,60,25,.18);z-index:4;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 22px;text-align:center;will-change:transform}
+  .letter .seal{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3f8a63,#1f5039);
+    color:#eafff3;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 10px rgba(0,0,0,.2);margin-bottom:14px}
+  .letter h2{font-size:clamp(18px,3.4vw,26px);color:var(--spruce);margin-bottom:6px}
+  .letter p{font-family:'Helvetica Neue',Arial,sans-serif;font-size:13px;color:#6b5b40;letter-spacing:1px;text-transform:uppercase}
+  .env-flap{position:absolute;left:0;top:0;width:100%;height:62%;transform-origin:top center;z-index:8;backface-visibility:hidden;will-change:transform}
+  .env-flap::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#e2d3b2,#d3c19c);
+    clip-path:polygon(0 0,100% 0,50% 100%);box-shadow:0 4px 8px rgba(80,60,25,.15)}
+  .wax{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;z-index:9;
+    background:radial-gradient(circle at 35% 30%,#c0573f,#8d2f1f);box-shadow:0 3px 8px rgba(0,0,0,.3);
+    display:flex;align-items:center;justify-content:center;color:#f7d9c9;font-size:18px}
+  .intro-title{position:absolute;top:14%;left:0;width:100%;text-align:center;color:var(--spruce);padding:0 20px;will-change:opacity,transform}
+  .intro-title h1{font-size:clamp(26px,6vw,52px);text-shadow:0 2px 0 rgba(255,255,255,.4)}
+  .intro-title .sub{font-family:'Helvetica Neue',Arial,sans-serif;font-size:clamp(12px,2.4vw,15px);letter-spacing:3px;text-transform:uppercase;margin-top:10px;color:var(--bark)}
+
+  /* ============ DRIVE SCENE (tiny-planet) ============ */
+  .drive{height:1400vh;position:relative}
+  .scene{position:sticky;top:0;height:100vh;overflow:hidden;
+    background:linear-gradient(180deg,#a9d8e8 0%,#bfe3cf 22%,#dcefdd 40%,#e8f1de 44%,#e8f1de 100%)}
+  .scene .sun{top:9%;opacity:.95}
+
+  /* the curved globe ground */
+  .planet{position:absolute;left:50%;top:42%;width:300vw;height:300vw;transform:translateX(-50%);border-radius:50%;
+    background:radial-gradient(circle at 50% 26%,#cfe0b6 0%,#b3cb95 45%,#9bb47e 70%,#8aa371 100%);
+    box-shadow:inset 0 18px 40px rgba(255,255,255,.25)}
+
+  /* bowed road drawn over the globe */
+  .roadsvg{position:absolute;left:0;top:0;width:100%;height:100%;z-index:3;pointer-events:none}
+
+  .field{position:absolute;inset:0;z-index:5}
+
+  /* moving road dashes (perspective, looping) */
+  .dash{position:absolute;left:50%;top:0;background:var(--road-line);border-radius:2px;
+    transform:translate(-50%,-100%);will-change:transform,top,width,height,opacity}
+
+  /* roadside spruce forest */
+  .tree{position:absolute;left:50%;top:0;width:88px;transform:translate(-50%,-100%);will-change:transform,top,opacity;pointer-events:none}
+  .tree .tscale{transform-origin:50% 100%}
+  .tree .bob{animation:wind 4s ease-in-out infinite;transform-origin:bottom center;filter:drop-shadow(0 6px 5px rgba(30,50,30,.3))}
+  .tree svg{display:block;width:100%;height:auto}
+  @keyframes wind{0%{transform:rotate(-1.8deg) skewX(1.4deg)}50%{transform:rotate(2.6deg) skewX(-1.8deg)}100%{transform:rotate(-1.8deg) skewX(1.4deg)}}
+
+  /* information boards mounted on the road */
+  /* board authored at a fixed design width, then uniformly scaled to the pillar span */
+  .board{position:absolute;left:50%;top:0;width:560px;transform:translate(-50%,-100%);
+    perspective:1200px;will-change:transform,top,opacity}
+  .bi{width:100%;transform-origin:50% 100%;will-change:transform;display:flex;flex-direction:column;align-items:center}
+  .sign{position:relative;z-index:2;width:100%;background:linear-gradient(160deg,#2f6f4f,#1f5039);color:#f3fff8;
+    border:5px solid #f4efe3;border-radius:16px;padding:22px 22px;
+    box-shadow:0 24px 50px rgba(20,40,28,.45), inset 0 0 0 2px rgba(255,255,255,.15)}
+  /* support pillars connecting sign down to the road surface */
+  .legs{position:relative;width:100%;height:72px;display:flex;justify-content:space-between;z-index:1}
+  /* top beam spanning the two pillars, like an overhead gantry */
+  .legs::before{content:"";position:absolute;top:0;left:0;right:0;height:14px;border-radius:7px;
+    background:linear-gradient(180deg,#e0dbd0,#a9a294);box-shadow:0 3px 5px rgba(0,0,0,.22)}
+  .legs i{position:relative;width:18px;height:100%;border-radius:4px 4px 2px 2px;
+    background:linear-gradient(90deg,#dad5ca 0%,#b3ac9f 48%,#857f72 100%);
+    box-shadow:0 0 0 1px rgba(0,0,0,.18), inset -3px 0 4px rgba(0,0,0,.22)}
+  .legs i::before{content:"";position:absolute;top:0;left:0;right:0;height:8px;border-radius:4px 4px 0 0;background:#efe9dd;opacity:.6}
+  .legs i::after{content:"";position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);width:30px;height:10px;border-radius:0 0 4px 4px;background:#6f6a5f}
+  .sign .kicker{font-family:'Helvetica Neue',Arial,sans-serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#bfe9cf;text-align:center;margin-bottom:8px}
+  .sign h2{font-size:26px;color:#fff;text-align:center;margin-bottom:10px;line-height:1.15}
+  .sign p{font-size:15px;line-height:1.6;color:#e6f4ec;margin-bottom:8px}
+  .sign .lead{text-align:center}
+  .sign .emoji{font-size:40px;text-align:center;display:block;margin-bottom:4px}
+
+  .date-grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .date-grid .chip{flex:1 1 130px;background:rgba(255,255,255,.12);border-radius:12px;padding:12px;text-align:center}
+  .date-grid .chip .big{display:block;font-size:18px;color:#fff;font-weight:bold}
+  .date-grid .chip .sm{font-family:'Helvetica Neue',Arial,sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:#bfe9cf}
+  .facts{list-style:none;display:grid;gap:8px}
+  .facts li{background:rgba(255,255,255,.1);border-left:4px solid var(--gold);border-radius:8px;padding:9px 11px;font-size:14px;line-height:1.5}
+  .facts li b{color:#fff}
+  .steps{counter-reset:step;list-style:none;display:grid;gap:9px}
+  .steps li{position:relative;padding:10px 10px 10px 46px;background:rgba(255,255,255,.1);border-radius:10px;font-size:14px;line-height:1.5}
+  .steps li::before{counter-increment:step;content:counter(step);position:absolute;left:9px;top:9px;width:28px;height:28px;border-radius:50%;
+    background:var(--gold);color:#3e2f23;font-family:'Helvetica Neue',Arial,sans-serif;font-weight:bold;display:flex;align-items:center;justify-content:center}
+  .bring{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .bring li{background:rgba(255,255,255,.1);border-radius:10px;padding:10px;text-align:center;font-size:13px}
+  .bring li .ico{display:block;font-size:24px;margin-bottom:4px}
+  .map-btn{display:inline-block;margin-top:10px;background:var(--gold);color:#3e2f23;text-decoration:none;
+    font-family:'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:bold;letter-spacing:.5px;padding:11px 22px;border-radius:26px;box-shadow:0 8px 16px rgba(0,0,0,.25)}
+  .map-link{color:#ffe6a8;font-weight:bold;text-decoration:underline}
+  .center{text-align:center}
+  .board.finish .sign{background:linear-gradient(160deg,#c9a24b,#a9802f);border-color:#fff}
+  .board.finish .sign h2,.board.finish .sign p{color:#fff8e8}
+  .board.finish .sign .kicker{color:#fff4d8}
+
+  @media (max-width:600px){
+    .sign{padding:16px 14px}.sign p{font-size:13.5px}
+    .bring{grid-template-columns:repeat(2,1fr)}
+    .legs{height:56px}.legs i{width:13px}
+  }
+  @media (prefers-reduced-motion:reduce){.tree .bob{animation:none}#hint .arrow{animation:none}}
+</style>
+</head>
+<body>
+
+<div id="hint">Scroll to open<span class="arrow"></span></div>
+
+<!-- ===== INTRO ENVELOPE ===== -->
+<section class="intro" id="intro">
+  <div class="intro-stage">
+    <div class="sun"></div>
+    <div class="intro-title" id="introTitle">
+      <h1>An Invitation Has Arrived</h1>
+      <div class="sub">Open it — then take the road with us</div>
+    </div>
+    <div class="envelope-wrap" id="envWrap">
+      <div class="envelope">
+        <div class="env-back"></div>
+        <div class="letter" id="letter">
+          <div class="seal">🌱</div>
+          <h2>You're Invited</h2>
+          <p>Community Tree Planting</p>
+        </div>
+        <div class="env-pocket"></div>
+        <div class="env-flap" id="flap"></div>
+        <div class="wax" id="wax">🌲</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DRIVE SCENE ===== -->
+<section class="drive" id="drive">
+  <div class="scene">
+    <div class="sun"></div>
+    <div class="planet"></div>
+
+    <!-- bowed road -->
+    <svg class="roadsvg" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="rg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#5b4d3e"/><stop offset="1" stop-color="#3d342a"/>
+        </linearGradient>
+      </defs>
+      <path d="M47,42 C38,62 24,82 9,100 L91,100 C76,82 62,62 53,42 Z" fill="url(#rg)"/>
+      <path d="M47,42 C38,62 24,82 9,100" fill="none" stroke="#d8c79a" stroke-width="0.6" opacity="0.55"/>
+      <path d="M53,42 C62,62 76,82 91,100" fill="none" stroke="#d8c79a" stroke-width="0.6" opacity="0.55"/>
+    </svg>
+
+    <div class="field" id="field">
+      <!-- dashes, trees generated by JS -->
+
+      <div class="board"><div class="bi"><div class="sign">
+        <span class="emoji">🌲</span>
+        <div class="kicker">You're warmly invited</div>
+        <h2>Community White Spruce Planting</h2>
+        <p class="lead">Help us turn an open field into a future forest — one seedling at a time. All ages and skill levels welcome.</p>
+      </div><div class="legs"><i></i><i></i></div></div></div>
+
+      <div class="board"><div class="bi"><div class="sign">
+        <div class="kicker">When</div>
+        <h2>Save the Date</h2>
+        <div class="date-grid">
+          <div class="chip"><span class="big">June 27, 2026</span><span class="sm">Saturday</span></div>
+          <div class="chip"><span class="big">2:00–5:00 PM</span><span class="sm">Afternoon</span></div>
+          <div class="chip"><span class="big">Rain or shine</span><span class="sm">We plant anyway</span></div>
+        </div>
+        <p class="center" style="margin-top:12px">Arrive 10 minutes early for a quick welcome &amp; safety briefing.</p>
+      </div><div class="legs"><i></i><i></i></div></div></div>
+
+      <div class="board"><div class="bi"><div class="sign">
+        <div class="kicker">Meet your seedling</div>
+        <h2>The White Spruce</h2>
+        <p class="lead"><em>Picea glauca</em> — a hardy native evergreen, a great pioneer of the northern forest.</p>
+        <ul class="facts">
+          <li><b>Tough &amp; cold-loving:</b> thrives across Nova Scotia and shrugs off hard winters.</li>
+          <li><b>Built to last:</b> often lives 200+ years and reaches 25–30 m tall.</li>
+          <li><b>Wildlife hotel:</b> seeds feed birds &amp; squirrels; dense branches shelter them.</li>
+          <li><b>Spot it:</b> short, stiff four-sided needles and slender hanging cones.</li>
+        </ul>
+      </div><div class="legs"><i></i><i></i></div></div></div>
+
+      <div class="board"><div class="bi"><div class="sign">
+        <div class="kicker">How to plant</div>
+        <h2>Planting, Step by Step</h2>
+        <ol class="steps">
+          <li><b>Pick the spot.</b> Open ground with some sun, away from existing trees. We'll flag good spots.</li>
+          <li><b>Dig the hole.</b> A little wider than the root plug and just as deep — no deeper.</li>
+          <li><b>Set it straight.</b> Root collar level with the ground. Don't bury the stem.</li>
+          <li><b>Backfill &amp; firm.</b> Fill, press gently to remove air pockets — don't stomp hard.</li>
+        </ol>
+      </div><div class="legs"><i></i><i></i></div></div></div>
+
+      <div class="board"><div class="bi"><div class="sign">
+        <div class="kicker">Where</div>
+        <h2>Find Us Here</h2>
+        <p class="lead">Hubbards, Nova Scotia<br>Gathering point: Exit 6 Carpool Lot</p>
+        <p class="center">All PMI NS volunteer vehicles will be parked at the small carpool lot. We will carpool into the planting spot nearby.</p>
+        <div class="center"><a class="map-btn" id="mapLink" href="https://www.google.com/maps/place/Exit+6+Carpool+Lot/@44.6314708,-64.0798294,17z" target="_blank" rel="noopener">Open in Google Maps →</a></div>
+      </div><div class="legs"><i></i><i></i></div></div></div>
+
+      <div class="board"><div class="bi"><div class="sign">
+        <div class="kicker">Come prepared</div>
+        <h2>What to Bring</h2>
+        <ul class="bring">
+          <li><span class="ico">🧤</span>Gloves (Not Really Needed)</li>
+          <li><span class="ico">🥾</span>Sturdy boots</li>
+          <li><span class="ico">💧</span>Drinking Water</li>
+          <li><span class="ico">🧥</span>Weather appropriate clothes</li>
+          <li><span class="ico">🧴</span>Sun/bug spray</li>
+          <li><span class="ico">🥪</span>A snack (Optional)</li>
+        </ul>
+        <p class="center" style="margin-top:12px">We supply seedlings, shovels &amp; good company.</p>
+      </div><div class="legs"><i></i><i></i></div></div></div>
+
+      <div class="board"><div class="bi"><div class="sign">
+        <div class="kicker">Why it matters</div>
+        <h2>Small Hands, Big Forests</h2>
+        <p>Every spruce you plant becomes shade, shelter, and clean air for generations you'll never meet. A single mature tree can absorb tens of kilograms of CO₂ each year.</p>
+        <p>Together, today's seedlings grow into a living woodland — cooling the land, holding the soil, giving wildlife a home. You're planting the start of a forest.</p>
+      </div><div class="legs"><i></i><i></i></div></div></div>
+
+      <div class="board finish"><div class="bi"><div class="sign">
+        <span class="emoji">🌳</span>
+        <div class="kicker">The destination</div>
+        <h2>See You on the Path</h2>
+        <p class="lead">Thank you for being part of it. Bring a friend, bring your curiosity — and let's grow something that outlives us all.</p>
+      </div><div class="legs"><i></i><i></i></div></div></div>
+
+    </div><!-- /field -->
+  </div><!-- /scene -->
+</section>
+
+<script>
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+
+/* ---------- ENVELOPE ---------- */
+const intro=document.getElementById('intro'),flap=document.getElementById('flap'),
+  wax=document.getElementById('wax'),letter=document.getElementById('letter'),
+  envWrap=document.getElementById('envWrap'),introTitle=document.getElementById('introTitle'),hint=document.getElementById('hint');
+function introScroll(){
+  const rect=intro.getBoundingClientRect();
+  const total=intro.offsetHeight-window.innerHeight;
+  const p=clamp(-rect.top/total,0,1);
+  const open=clamp(p/0.40,0,1);
+  flap.style.transform=`rotateX(${open*175}deg)`;
+  wax.style.opacity=1-clamp(open*1.5,0,1);
+  letter.style.transform=`translateY(${-clamp((p-0.30)/0.34,0,1)*82}%)`;
+  const lift=clamp((p-0.78)/0.22,0,1);
+  envWrap.style.transform=`translateY(${-lift*70}vh) scale(${1-lift*0.22})`;
+  envWrap.style.opacity=1-clamp(lift*1.25,0,1);
+  introTitle.style.opacity=1-clamp(p*1.8,0,1);
+  introTitle.style.transform=`translateY(${-p*40}px)`;
+  hint.style.opacity=p>0.03?0:1;
+}
+
+/* ---------- DRIVE ---------- */
+const drive=document.getElementById('drive'),field=document.getElementById('field');
+const boards=[...field.querySelectorAll('.board')].map(b=>{const bi=b.querySelector('.bi');return {el:b,bi,h:bi.offsetHeight||420};});
+const NB=boards.length;
+
+function spruceSVG(){return `<svg viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg">
+  <rect x="44" y="120" width="12" height="28" rx="3" fill="#5b4636"/>
+  <polygon points="50,4 80,52 60,52 88,96 12,96 40,52 20,52" fill="#274f3d"/>
+  <polygon points="50,4 80,52 62,52 50,30" fill="#1f5039" opacity=".5"/>
+  <polygon points="50,40 84,100 16,100" fill="#2f6f4f"/>
+  <polygon points="50,40 84,100 60,100 50,64" fill="#1f5039" opacity=".45"/>
+  <polygon points="50,74 92,134 8,134" fill="#357a57"/></svg>`;}
+
+/* build dashes */
+const dashes=[];
+const NDASH=16;
+for(let i=0;i<NDASH;i++){
+  const d=document.createElement('div');d.className='dash';field.appendChild(d);
+  dashes.push({el:d,phase:i/NDASH});
+}
+
+/* build forest */
+const trees=[];
+function buildTrees(){
+  trees.forEach(t=>t.el.remove());trees.length=0;
+  const perSide=26;
+  for(const s of [-1,1]){
+    for(let i=0;i<perSide;i++){
+      const el=document.createElement('div');el.className='tree';
+      const dur=(3.2+Math.random()*3.2).toFixed(2), del=(Math.random()*4).toFixed(2);
+      el.innerHTML=`<div class="tscale"><div class="bob" style="animation-duration:${dur}s;animation-delay:-${del}s">${spruceSVG()}</div></div>`;
+      field.appendChild(el);
+      trees.push({el,sc:el.querySelector('.tscale'),side:s,
+        phase:Math.random(),
+        lane:0.7+Math.random()*0.7,      // how far from the road (multiple rows = forest depth)
+        size:0.8+Math.random()*0.5});
+    }
+  }
+}
+
+const ARC=1.75;                 // curvature exponent (globe bow)
+let t0=performance.now();
+function frame(now){
+  const t=(now-t0)/1000;
+  introScroll();
+
+  const H=window.innerHeight, W=window.innerWidth;
+  const horizonY=H*0.42, groundY=H*1.02;
+  const rect=drive.getBoundingClientRect();
+  const total=drive.offsetHeight-H;
+  const f=clamp(-rect.top/total,0,1);
+  const visible=rect.top<H && rect.bottom>0;
+  const ease=e=>Math.pow(clamp(e,0,1.6),ARC);
+  const yAt=e=>horizonY+(groundY-horizonY)*e;
+
+  // ---- moving road dashes (purely scroll-driven; stops when you stop) ----
+  const flow=f*5;
+  dashes.forEach(dh=>{
+    let u=((dh.phase+flow)%1+1)%1;
+    const e=ease(u);
+    const sc=0.12+1.35*e;
+    dh.el.style.top=yAt(e)+'px';
+    dh.el.style.width=(11*sc)+'px';
+    dh.el.style.height=(34*sc)+'px';
+    dh.el.style.opacity=u<0.05?u/0.05:(u>0.92?(1-u)/0.08:0.85);
+    dh.el.style.zIndex=500+Math.round(e*100);
+  });
+
+  // ---- forest streaming to the sides ----
+  if(visible){
+    const treeFit=(0.165*W)/88;           // trees at 50% of previous size
+    trees.forEach(tr=>{
+      let u=((f*12 + tr.phase)%1+1)%1;
+      const e=ease(u);
+      const sc=(0.12+0.95*e)*treeFit*tr.size;
+      const tx=tr.side*( W*0.05 + W*0.62*e )*tr.lane;
+      tr.el.style.top=yAt(e)+'px';
+      tr.el.style.transform=`translate(-50%,-100%) translateX(${tx}px)`;
+      tr.sc.style.transform=`scale(${sc})`;
+      tr.el.style.opacity=u<0.05?u/0.05:(u>0.86?clamp((1-u)/0.14,0,1):1);
+      tr.el.style.zIndex=900+Math.round(e*120);
+    });
+  }
+
+  // ---- information boards: rise from the road's end, peak at 75% screen, then exit ----
+  const g=f*NB-1;                         // travel progress; board i peaks at f=(i+1)/NB
+  const peakW=(0.75*W)/560;               // width target: board grows to 75% of the screen
+  boards.forEach((b,i)=>{
+    const peak=Math.min(peakW,(0.86*H)/b.h);  // also cap by height so it fits big/full screens
+    let L=g-i;                            // -1 = appearing at road's end, 0 = peak, >0 = exiting
+    if(i===NB-1) L=Math.min(L,0);         // final board holds at its peak
+    let show=true,feetY,sc,rot;
+    if(L<=-1 || L>0.4){
+      show=false;
+    }else if(L<=0){                        // approaching from the far end of the road
+      const a=clamp(L+1,0,1);
+      const e=ease(a);
+      feetY=horizonY+(H*0.90-horizonY)*e;
+      sc=(0.06+0.94*e)*peak;
+      rot=(1-a)*30;                        // tilted at the horizon, upright at peak
+    }else{                                 // exits straight down (at 75% size) to reveal the next
+      const x=clamp(L/0.4,0,1);
+      feetY=(H*0.90)+x*(H*0.85);
+      sc=peak;
+      rot=0;
+    }
+    b.el.style.display=show?'block':'none';
+    if(show){
+      b.el.style.top=feetY+'px';
+      b.el.style.opacity=1;
+      b.bi.style.transform=`scale(${sc}) rotateX(${rot}deg)`;
+      b.el.style.zIndex=3000+Math.round((L+1)*100);
+    }
+  });
+
+  requestAnimationFrame(frame);
+}
+
+buildTrees();
+window.addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(buildTrees,200);});
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
